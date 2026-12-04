@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="DSKILUSHANG DESIGNER — identités visuelles, logos et contenus qui marquent les esprits.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DSKILUSHANG DESIGNER — Identités visuelles">
+  <meta property="og:description" content="Identités visuelles, logos, affiches et contenus digitaux conçus avec intention.">
+  <meta property="og:url" content="https://dskilushang.github.io/">
+  <meta property="og:image" content="https://dskilushang.github.io/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>DSKILUSHANG DESIGNER — Identités visuelles</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,12 +30,14 @@
 <button
       class="menu-toggle"
       aria-label="Ouvrir le menu"
+      aria-controls="site-navigation"
       aria-expanded="false"
+      type="button"
     >
       ☰
     </button>
 
-<nav class="site-nav" aria-label="Navigation principale">
+<nav class="site-nav" id="site-navigation" aria-label="Navigation principale">
       <a href="#portfolio">Portfolio</a>
       <a href="#services">Services</a>
       <a href="#methode">Méthode</a>
@@ -251,6 +259,7 @@
       </div>
 
 <form class="contact-form" id="contact-form">
+        <p class="contact-form-intro">Remplissez les champs ci-dessous, puis choisissez votre canal pour préparer le message.</p>
         <label>
           Nom
           <input
@@ -282,7 +291,7 @@
         </label>
 
 <button class="button button-dark" type="submit">
-          Envoyer le message <span>↗</span>
+          Préparer mon message <span>↗</span>
         </button>
 
 <p
@@ -290,6 +299,7 @@
           role="status"
           aria-live="polite"
         ></p>
+        <div class="contact-actions" id="contact-actions" aria-label="Choisir un canal d’envoi" hidden></div>
       </form>
     </section>
 
@@ -326,7 +336,11 @@
 <div
     class="lightbox"
     id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
     aria-hidden="true"
+    tabindex="-1"
   >
     <button
       class="lightbox-close"
