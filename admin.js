@@ -46,7 +46,7 @@ function slugify(value) {
 async function loadProjects() {
   projectList.replaceChildren();
   const { data, error } = await supabase.from('projects')
-    .select('id,title,slug,summary,category,is_published,position,created_at,updated_at')
+    .select('id,title,slug,summary,description,category,is_published,position,created_at,updated_at')
     .order('position', { ascending: true })
     .order('created_at', { ascending: false });
   if (error) throw error;
