@@ -64,6 +64,26 @@
         <div id="projects-list" class="projects-list" aria-live="polite"><p class="muted small">Chargement des projets…</p></div>
         <p id="projects-status" class="status" role="status" aria-live="polite"></p>
       </section>
+      <section class="panel services-panel" aria-labelledby="services-title">
+        <div class="module-heading">
+          <div><p class="eyebrow">Offre du studio</p><h2 id="services-title">Gestion des services</h2></div>
+          <button id="new-service" class="primary compact" type="button">Nouveau service</button>
+        </div>
+        <form id="service-form" class="service-form" hidden>
+          <input id="service-id" type="hidden">
+          <div class="form-grid">
+            <div><label for="service-title">Nom du service</label><input id="service-title" name="title" maxlength="120" required></div>
+            <div><label for="service-slug">Identifiant URL (slug)</label><input id="service-slug" name="slug" maxlength="140" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></div>
+            <div><label for="service-position">Ordre d'affichage</label><input id="service-position" name="position" type="number" min="0" step="1" value="0"></div>
+            <div class="wide"><label for="service-description">Description</label><textarea id="service-description" name="description" rows="4"></textarea></div>
+          </div>
+          <label class="publish-check"><input id="service-visible" type="checkbox" checked> Afficher ce service sur le site</label>
+          <div class="form-actions"><button class="primary compact" type="submit">Enregistrer le service</button><button id="cancel-service" class="secondary" type="button">Annuler</button></div>
+          <p id="service-form-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="services-list" class="projects-list" aria-live="polite"><p class="muted small">Chargement des services…</p></div>
+        <p id="services-status" class="status" role="status" aria-live="polite"></p>
+      </section>
       <section class="panel next-panel">
         <p class="eyebrow">État du développement</p>
         <h2>Accès administrateur validé</h2>
