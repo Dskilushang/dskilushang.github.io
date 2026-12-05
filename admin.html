@@ -42,6 +42,28 @@
         <article class="stat-card"><span>Médias</span><strong id="media-count">—</strong><small>Référencés</small></article>
         <article class="stat-card"><span>Navigation</span><strong id="navigation-count">—</strong><small>Entrées</small></article>
       </div>
+      <section class="panel projects-panel" aria-labelledby="projects-title">
+        <div class="module-heading">
+          <div><p class="eyebrow">Contenu du site</p><h2 id="projects-title">Gestion des projets</h2></div>
+          <button id="new-project" class="primary compact" type="button">Nouveau projet</button>
+        </div>
+        <form id="project-form" class="project-form" hidden>
+          <input id="project-id" type="hidden">
+          <div class="form-grid">
+            <div><label for="project-title">Titre du projet</label><input id="project-title" name="title" maxlength="120" required></div>
+            <div><label for="project-slug">Identifiant URL (slug)</label><input id="project-slug" name="slug" maxlength="140" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></div>
+            <div><label for="project-category">Catégorie</label><input id="project-category" name="category" maxlength="80"></div>
+            <div><label for="project-position">Ordre d'affichage</label><input id="project-position" name="position" type="number" min="0" step="1" value="0"></div>
+            <div class="wide"><label for="project-summary">Résumé</label><textarea id="project-summary" name="summary" rows="2" maxlength="280"></textarea></div>
+            <div class="wide"><label for="project-description">Description</label><textarea id="project-description" name="description" rows="4"></textarea></div>
+          </div>
+          <label class="publish-check"><input id="project-published" type="checkbox"> Publier ce projet sur le site</label>
+          <div class="form-actions"><button class="primary compact" type="submit">Enregistrer le projet</button><button id="cancel-project" class="secondary" type="button">Annuler</button></div>
+          <p id="project-form-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="projects-list" class="projects-list" aria-live="polite"><p class="muted small">Chargement des projets…</p></div>
+        <p id="projects-status" class="status" role="status" aria-live="polite"></p>
+      </section>
       <section class="panel next-panel">
         <p class="eyebrow">État du développement</p>
         <h2>Accès administrateur validé</h2>
