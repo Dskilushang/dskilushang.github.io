@@ -35,3 +35,18 @@ button:disabled{opacity:.55;cursor:wait}
   .project-row{align-items:flex-start;flex-direction:column}
   .project-actions{justify-content:flex-start}
 }
+
+
+/* Services management module */
+.services-panel{margin-top:22px}
+.service-form{padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:20px}
+.service-form .form-grid textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;font:inherit;resize:vertical}
+.service-form .form-grid textarea:focus{outline:2px solid var(--orange);outline-offset:2px}
+.service-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px;border:1px solid var(--line);background:#fff}
+.service-row h3{margin:0 0 4px;font-size:16px}
+.service-row p{margin:0;color:var(--muted);font-size:12px}
+.service-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.service-actions button{min-height:36px;padding:0 11px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700}
+.service-actions button:hover{border-color:var(--orange);color:var(--orange)}
+.service-actions .danger{color:#a22;border-color:#e5caca}
+@media(max-width:650px){.service-row{align-items:flex-start;flex-direction:column}.service-actions{justify-content:flex-start}}
