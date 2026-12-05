@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#171717">
+  <title>Administration — DSKILUSHANG DESIGNER</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Retour au site"><span class="brand-mark">DSK</span><span>DSKILUSHANG <small>DESIGNER / ADMIN</small></span></a>
+      <a class="site-link" href="/">Voir le site ↗</a>
+    </header>
+
+    <section id="login-panel" class="panel login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">Espace propriétaire</p>
+      <h1 id="login-title">Connexion</h1>
+      <p class="muted">Accès privé à l'administration du studio.</p>
+      <form id="login-form">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" value="" required>
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Se connecter</button>
+      </form>
+      <button id="forgot-password" class="text-button" type="button">Mot de passe oublié ?</button>
+      <p id="login-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden>
+      <div class="welcome-row">
+        <div><p class="eyebrow">Espace de gestion</p><h1>Tableau de bord</h1><p id="admin-email" class="muted"></p></div>
+        <button id="logout" class="secondary" type="button">Déconnexion</button>
+      </div>
+      <p id="dashboard-status" class="status" role="status" aria-live="polite">Vérification des autorisations…</p>
+      <div id="stats" class="stats" hidden>
+        <article class="stat-card"><span>Projets</span><strong id="projects-count">—</strong><small>Enregistrés</small></article>
+        <article class="stat-card"><span>Services</span><strong id="services-count">—</strong><small>Configurés</small></article>
+        <article class="stat-card"><span>Médias</span><strong id="media-count">—</strong><small>Référencés</small></article>
+        <article class="stat-card"><span>Navigation</span><strong id="navigation-count">—</strong><small>Entrées</small></article>
+      </div>
+      <section class="panel next-panel">
+        <p class="eyebrow">État du développement</p>
+        <h2>Accès administrateur validé</h2>
+        <p>La connexion et le contrôle du rôle propriétaire sont opérationnels. Les modules de gestion seront activés après leurs tests de lecture, écriture et stockage.</p>
+        <p class="muted small">Cette première version ne modifie aucune donnée et ne téléverse aucun fichier.</p>
+      </section>
+    </section>
+    <footer>DSKILUSHANG DESIGNER · Administration privée</footer>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
