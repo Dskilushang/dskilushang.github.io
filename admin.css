@@ -67,3 +67,7 @@ button:disabled{opacity:.55;cursor:wait}
 .media-actions button,.media-open{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 9px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 11px Arial,sans-serif;text-decoration:none}
 .media-actions .danger{color:#a22;border-color:#e5caca}
 .media-actions button:hover,.media-open:hover{border-color:var(--orange);color:var(--orange)}
+
+/* Project cover media selector */
+#project-cover-media{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:#fff;font:inherit}
+#project-cover-media:focus{outline:2px solid var(--orange);outline-offset:2px}
