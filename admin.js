@@ -447,8 +447,15 @@ async function loadMedia() {
     open.textContent = 'Ouvrir';
     open.addEventListener('click', async (event) => {
       event.preventDefault();
-      try { window.open(await mediaUrlFor(asset), '_blank', 'noopener'); }
-      catch (err) { reportError(mediaStatus, err); }
+      const newWindow = window.open('about:blank', '_blank');
+      if (!newWindow) return setStatus(mediaStatus, 'Autorise les fenêtres contextuelles pour ouvrir ce média.', false);
+      try {
+        newWindow.opener = null;
+        newWindow.location.href = await mediaUrlFor(asset);
+      } catch (err) {
+        newWindow.close();
+        reportError(mediaStatus, err);
+      }
     });
     const remove = document.createElement('button');
     remove.type = 'button';
