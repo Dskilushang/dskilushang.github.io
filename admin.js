@@ -550,6 +550,7 @@ mediaForm.addEventListener('submit', async (event) => {
     setStatus(mediaFormStatus, 'Média téléversé et référencé avec succès.', true);
     setStatus(mediaStatus, 'Bibliothèque mise à jour.', true);
     await loadMedia();
+    await loadProjectCoverOptions();
   } catch (error) {
     reportError(mediaFormStatus, error);
   } finally {
@@ -558,7 +559,7 @@ mediaForm.addEventListener('submit', async (event) => {
 });
 
 document.querySelector('#refresh-media').addEventListener('click', async () => {
-  try { await loadMedia(); setStatus(mediaStatus, 'Bibliothèque actualisée.', true); }
+  try { await loadMedia(); await loadProjectCoverOptions(); setStatus(mediaStatus, 'Bibliothèque actualisée.', true); }
   catch (err) { reportError(mediaStatus, err); }
 });
 
