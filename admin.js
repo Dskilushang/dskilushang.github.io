@@ -339,6 +339,193 @@ document.querySelector('#service-slug').addEventListener('input', (event) => {
   event.target.dataset.manual = 'true';
 });
 
+
+const mediaForm = document.querySelector('#media-form');
+const mediaList = document.querySelector('#media-list');
+const mediaStatus = document.querySelector('#media-status');
+const mediaFormStatus = document.querySelector('#media-form-status');
+const MEDIA_BUCKETS = { public: 'portfolio-public', private: 'portfolio-private' };
+const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
+const ALLOWED_MEDIA_TYPES = new Set([
+  'image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif',
+  'video/mp4', 'video/webm', 'video/quicktime'
+]);
+
+function safeFileName(name) {
+  const cleaned = name.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-100);
+  return cleaned || 'media';
+}
+
+async function mediaUrlFor(asset) {
+  const [bucket, ...pathParts] = asset.storage_path.split('/');
+  const objectPath = pathParts.join('/');
+  if (!MEDIA_BUCKETS.public || !MEDIA_BUCKETS.private || !objectPath || !Object.values(MEDIA_BUCKETS).includes(bucket)) {
+    throw new Error('Chemin de stockage invalide pour ce média.');
+  }
+  if (asset.visibility === 'public' && bucket === MEDIA_BUCKETS.public) {
+    return supabase.storage.from(bucket).getPublicUrl(objectPath).data.publicUrl;
+  }
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(objectPath, 3600);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+async function loadMedia() {
+  mediaList.replaceChildren();
+  const { data, error } = await supabase.from('media_assets')
+    .select('id,storage_path,file_name,mime_type,size_bytes,alt_text,visibility,created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  document.querySelector('#media-count').textContent = String(data?.length ?? 0);
+  if (!data?.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted small';
+    empty.textContent = 'Aucun média enregistré. Téléverse ton premier fichier ci-dessus.';
+    mediaList.append(empty);
+    return;
+  }
+
+  for (const asset of data) {
+    const card = document.createElement('article');
+    card.className = 'media-card';
+    const preview = document.createElement('div');
+    preview.className = 'media-preview';
+    try {
+      const url = await mediaUrlFor(asset);
+      if (asset.mime_type.startsWith('image/')) {
+        const image = document.createElement('img');
+        image.src = url;
+        image.alt = asset.alt_text || asset.file_name;
+        image.loading = 'lazy';
+        preview.append(image);
+      } else if (asset.mime_type.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.preload = 'metadata';
+        video.setAttribute('aria-label', asset.alt_text || asset.file_name);
+        preview.append(video);
+      } else {
+        preview.textContent = 'Aperçu indisponible';
+      }
+    } catch (previewError) {
+      preview.textContent = 'Aperçu indisponible';
+      console.warn('Media preview failed:', asset.id, previewError);
+    }
+
+    const details = document.createElement('div');
+    details.className = 'media-details';
+    const name = document.createElement('h3');
+    name.textContent = asset.file_name;
+    const meta = document.createElement('p');
+    const size = (asset.size_bytes / (1024 * 1024)).toFixed(2) + ' Mo';
+    meta.textContent = [asset.mime_type, size, asset.visibility === 'public' ? 'Public' : 'Privé'].join(' · ');
+    const alt = document.createElement('p');
+    alt.textContent = asset.alt_text || 'Aucun texte alternatif';
+    details.append(name, meta, alt);
+
+    const actions = document.createElement('div');
+    actions.className = 'media-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = 'Modifier le texte';
+    edit.addEventListener('click', async () => {
+      const value = window.prompt('Texte alternatif / description du média :', asset.alt_text || '');
+      if (value === null) return;
+      const { error: updateError } = await supabase.from('media_assets')
+        .update({ alt_text: value.trim() }).eq('id', asset.id);
+      if (updateError) return reportError(mediaStatus, updateError);
+      setStatus(mediaStatus, 'Informations du média modifiées.', true);
+      try { await loadMedia(); } catch (err) { reportError(mediaStatus, err); }
+    });
+    const open = document.createElement('a');
+    open.className = 'media-open';
+    open.href = '#';
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.textContent = 'Ouvrir';
+    open.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try { window.open(await mediaUrlFor(asset), '_blank', 'noopener'); }
+      catch (err) { reportError(mediaStatus, err); }
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'danger';
+    remove.textContent = 'Supprimer';
+    remove.addEventListener('click', async () => {
+      if (!window.confirm('Supprimer définitivement « ' + asset.file_name + ' » ?')) return;
+      const [bucket, ...parts] = asset.storage_path.split('/');
+      const objectPath = parts.join('/');
+      const { error: storageError } = await supabase.storage.from(bucket).remove([objectPath]);
+      if (storageError) return reportError(mediaStatus, storageError);
+      const { error: rowError } = await supabase.from('media_assets').delete().eq('id', asset.id);
+      if (rowError) return reportError(mediaStatus, new Error('Le fichier a été supprimé du stockage, mais sa fiche reste en base : ' + rowError.message));
+      setStatus(mediaStatus, 'Média supprimé avec succès.', true);
+      try { await loadMedia(); } catch (err) { reportError(mediaStatus, err); }
+    });
+    actions.append(edit, open, remove);
+    card.append(preview, details, actions);
+    mediaList.append(card);
+  }
+}
+
+mediaForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const submit = mediaForm.querySelector('button[type="submit"]');
+  const file = document.querySelector('#media-file').files[0];
+  const visibility = document.querySelector('#media-visibility').value;
+  const altText = document.querySelector('#media-alt').value.trim();
+  if (!file) return setStatus(mediaFormStatus, 'Choisis un fichier avant de téléverser.', false);
+  if (!ALLOWED_MEDIA_TYPES.has(file.type)) return setStatus(mediaFormStatus, 'Format de fichier non autorisé.', false);
+  if (file.size > MAX_MEDIA_BYTES) return setStatus(mediaFormStatus, 'Le fichier dépasse la limite de 50 Mo.', false);
+  const bucket = MEDIA_BUCKETS[visibility];
+  if (!bucket) return setStatus(mediaFormStatus, 'Choix de visibilité invalide.', false);
+
+  submit.disabled = true;
+  setStatus(mediaFormStatus, 'Téléversement en cours…', true);
+  let uploadedPath = '';
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) throw userError || new Error('Session administrateur introuvable.');
+    const folder = visibility === 'public' ? 'published' : 'drafts';
+    const objectPath = folder + '/' + crypto.randomUUID() + '-' + safeFileName(file.name);
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, file, {
+      cacheControl: '3600', contentType: file.type, upsert: false
+    });
+    if (uploadError) throw uploadError;
+    uploadedPath = objectPath;
+    const { error: insertError } = await supabase.from('media_assets').insert({
+      storage_path: bucket + '/' + objectPath,
+      file_name: file.name,
+      mime_type: file.type,
+      size_bytes: file.size,
+      alt_text: altText,
+      visibility,
+      created_by: userData.user.id
+    });
+    if (insertError) {
+      const cleanup = await supabase.storage.from(bucket).remove([objectPath]);
+      if (cleanup.error) console.error('Storage cleanup failed:', cleanup.error);
+      throw insertError;
+    }
+    mediaForm.reset();
+    setStatus(mediaFormStatus, 'Média téléversé et référencé avec succès.', true);
+    setStatus(mediaStatus, 'Bibliothèque mise à jour.', true);
+    await loadMedia();
+  } catch (error) {
+    reportError(mediaFormStatus, error);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.querySelector('#refresh-media').addEventListener('click', async () => {
+  try { await loadMedia(); setStatus(mediaStatus, 'Bibliothèque actualisée.', true); }
+  catch (err) { reportError(mediaStatus, err); }
+});
+
 async function loadDashboard(user) {
   const { data: isAdmin, error: roleError } = await supabase.rpc('is_site_admin');
   if (roleError) throw roleError;
@@ -363,6 +550,7 @@ async function loadDashboard(user) {
   stats.hidden = false;
   await loadProjects();
   await loadServices();
+  await loadMedia();
   dashboardStatus.textContent = 'Connexion sécurisée et lecture des données réussies.';
 }
 
