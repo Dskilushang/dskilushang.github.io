@@ -84,11 +84,31 @@
         <div id="services-list" class="projects-list" aria-live="polite"><p class="muted small">Chargement des services…</p></div>
         <p id="services-status" class="status" role="status" aria-live="polite"></p>
       </section>
+
+      <section class="panel media-panel" aria-labelledby="media-title">
+        <div class="module-heading">
+          <div><p class="eyebrow">Bibliothèque du studio</p><h2 id="media-title">Gestion des médias</h2></div>
+          <button id="refresh-media" class="secondary compact" type="button">Actualiser</button>
+        </div>
+        <form id="media-form" class="media-form">
+          <div class="form-grid">
+            <div class="wide"><label for="media-file">Fichier image ou vidéo</label><input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime" required></div>
+            <div><label for="media-alt">Texte alternatif / description</label><input id="media-alt" type="text" maxlength="300" placeholder="Décris brièvement le média"></div>
+            <div><label for="media-visibility">Visibilité</label><select id="media-visibility" required><option value="private">Privé — non publié</option><option value="public">Public — destiné au site</option></select></div>
+          </div>
+          <p class="muted small">Formats : JPG, PNG, WebP, AVIF, GIF, MP4, WebM, MOV. Taille maximale : 50 Mo.</p>
+          <div class="form-actions"><button class="primary compact" type="submit">Téléverser le média</button></div>
+          <p id="media-form-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="media-list" class="media-grid" aria-live="polite"><p class="muted small">Chargement de la bibliothèque…</p></div>
+        <p id="media-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="panel next-panel">
         <p class="eyebrow">État du développement</p>
         <h2>Accès administrateur validé</h2>
         <p>La connexion et le contrôle du rôle propriétaire sont opérationnels. Les modules sont activés progressivement après validation de leurs opérations de lecture et d’écriture.</p>
-        <p class="muted small">Les modules Projets et Services permettent la gestion des contenus enregistrés. La gestion des médias et les téléversements seront activés après leurs propres contrôles.</p>
+        <p class="muted small">Les modules Projets, Services et Médias permettent la gestion des contenus enregistrés. Les téléversements sont contrôlés par les règles Storage et les droits propriétaire.</p>
       </section>
     </section>
     <footer>DSKILUSHANG DESIGNER · Administration privée</footer>
