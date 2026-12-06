@@ -50,7 +50,7 @@ function slugify(value) {
 async function loadProjects() {
   projectList.replaceChildren();
   const { data, error } = await supabase.from('projects')
-    .select('id,title,slug,summary,description,category,is_published,position,created_at,updated_at')
+    .select('id,title,slug,summary,description,category,is_published,position,cover_media_id,created_at,updated_at')
     .order('position', { ascending: true })
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -120,6 +120,7 @@ function beginEdit(project) {
   document.querySelector('#project-position').value = String(project.position ?? 0);
   document.querySelector('#project-summary').value = project.summary || '';
   document.querySelector('#project-description').value = project.description || '';
+  document.querySelector('#project-cover-media').value = project.cover_media_id || '';
   document.querySelector('#project-published').checked = project.is_published;
   projectForm.hidden = false;
   setStatus(projectFormStatus, 'Modification du projet : ' + project.title, true);
@@ -162,6 +163,7 @@ projectForm.addEventListener('submit', async (event) => {
     position: Number.parseInt(document.querySelector('#project-position').value || '0', 10),
     summary: document.querySelector('#project-summary').value.trim(),
     description: document.querySelector('#project-description').value.trim(),
+    cover_media_id: document.querySelector('#project-cover-media').value || null,
     is_published: document.querySelector('#project-published').checked
   };
   if (!payload.title || !payload.slug || !Number.isInteger(payload.position) || payload.position < 0) {
@@ -371,6 +373,33 @@ async function mediaUrlFor(asset) {
   return data.signedUrl;
 }
 
+async function loadProjectCoverOptions() {
+  const select = document.querySelector('#project-cover-media');
+  const currentValue = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Aucune image de couverture';
+  select.append(placeholder);
+
+  const { data, error } = await supabase.from('media_assets')
+    .select('id,file_name,alt_text')
+    .eq('visibility', 'public')
+    .like('mime_type', 'image/%')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+
+  for (const asset of data || []) {
+    const option = document.createElement('option');
+    option.value = asset.id;
+    option.textContent = asset.file_name + (asset.alt_text ? ' — ' + asset.alt_text : '');
+    select.append(option);
+  }
+  if (currentValue && [...select.options].some((option) => option.value === currentValue)) {
+    select.value = currentValue;
+  }
+}
+
 async function loadMedia() {
   mediaList.replaceChildren();
   const { data, error } = await supabase.from('media_assets')
@@ -558,6 +587,7 @@ async function loadDashboard(user) {
   await loadProjects();
   await loadServices();
   await loadMedia();
+  await loadProjectCoverOptions();
   dashboardStatus.textContent = 'Connexion sécurisée et lecture des données réussies.';
 }
 
